@@ -83,3 +83,9 @@ npx tsc --noEmit
 npx vitest run
 npm run build
 ```
+
+---
+
+## Demo Video
+
+* **Full-Stack Feature Walkthrough (Google Drive):** [Watch Demo Recording](https://drive.google.com/file/d/1WogAp7oa1xggCR3m440CNTRuqplLGWRz/view?usp=sharing) *(screen recording without audio)*
