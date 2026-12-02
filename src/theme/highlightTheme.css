@@ -1,0 +1,194 @@
+/**
+ * Scoped highlight.js themes for LumenChat Dark (Charcoal) and Light modes.
+ *
+ * Scoped via `[data-color-mode="dark"]` / `[data-color-mode="light"]` so toggling
+ * user theme preference updates syntax colors immediately without CSS collisions.
+ */
+
+[data-color-mode="dark"] .hljs {
+  color: #e6edf3;
+  background: transparent;
+}
+
+[data-color-mode="dark"] .hljs-doctag,
+[data-color-mode="dark"] .hljs-keyword,
+[data-color-mode="dark"] .hljs-meta .hljs-keyword,
+[data-color-mode="dark"] .hljs-template-tag,
+[data-color-mode="dark"] .hljs-template-variable,
+[data-color-mode="dark"] .hljs-type,
+[data-color-mode="dark"] .hljs-variable.language_ {
+  color: #ff7b72;
+}
+
+[data-color-mode="dark"] .hljs-title,
+[data-color-mode="dark"] .hljs-title.class_,
+[data-color-mode="dark"] .hljs-title.class_.inherited__,
+[data-color-mode="dark"] .hljs-title.function_ {
+  color: #d2a8ff;
+}
+
+[data-color-mode="dark"] .hljs-attr,
+[data-color-mode="dark"] .hljs-attribute,
+[data-color-mode="dark"] .hljs-literal,
+[data-color-mode="dark"] .hljs-meta,
+[data-color-mode="dark"] .hljs-number,
+[data-color-mode="dark"] .hljs-operator,
+[data-color-mode="dark"] .hljs-variable,
+[data-color-mode="dark"] .hljs-selector-attr,
+[data-color-mode="dark"] .hljs-selector-class,
+[data-color-mode="dark"] .hljs-selector-id {
+  color: #79c0ff;
+}
+
+[data-color-mode="dark"] .hljs-regexp,
+[data-color-mode="dark"] .hljs-string,
+[data-color-mode="dark"] .hljs-meta .hljs-string {
+  color: #a5d6ff;
+}
+
+[data-color-mode="dark"] .hljs-built_in,
+[data-color-mode="dark"] .hljs-symbol {
+  color: #ffa657;
+}
+
+[data-color-mode="dark"] .hljs-comment,
+[data-color-mode="dark"] .hljs-code,
+[data-color-mode="dark"] .hljs-formula {
+  color: #8b949e;
+  font-style: italic;
+}
+
+[data-color-mode="dark"] .hljs-name,
+[data-color-mode="dark"] .hljs-quote,
+[data-color-mode="dark"] .hljs-selector-tag,
+[data-color-mode="dark"] .hljs-selector-pseudo {
+  color: #7ee787;
+}
+
+[data-color-mode="dark"] .hljs-subst {
+  color: #e6edf3;
+}
+
+[data-color-mode="dark"] .hljs-section {
+  color: #1f6feb;
+  font-weight: 700;
+}
+
+[data-color-mode="dark"] .hljs-bullet {
+  color: #f2cc60;
+}
+
+[data-color-mode="dark"] .hljs-emphasis {
+  color: #e6edf3;
+  font-style: italic;
+}
+
+[data-color-mode="dark"] .hljs-strong {
+  color: #e6edf3;
+  font-weight: 700;
+}
+
+[data-color-mode="dark"] .hljs-addition {
+  color: #aff5b4;
+  background-color: rgba(46, 160, 67, 0.15);
+}
+
+[data-color-mode="dark"] .hljs-deletion {
+  color: #ffdcd7;
+  background-color: rgba(248, 81, 73, 0.15);
+}
+
+/* Light Mode (GitHub Light inspired for crisp LumenChat light theme) */
+
+[data-color-mode="light"] .hljs {
+  color: #24292f;
+  background: transparent;
+}
+
+[data-color-mode="light"] .hljs-doctag,
+[data-color-mode="light"] .hljs-keyword,
+[data-color-mode="light"] .hljs-meta .hljs-keyword,
+[data-color-mode="light"] .hljs-template-tag,
+[data-color-mode="light"] .hljs-template-variable,
+[data-color-mode="light"] .hljs-type,
+[data-color-mode="light"] .hljs-variable.language_ {
+  color: #cf222e;
+}
+
+[data-color-mode="light"] .hljs-title,
+[data-color-mode="light"] .hljs-title.class_,
+[data-color-mode="light"] .hljs-title.class_.inherited__,
+[data-color-mode="light"] .hljs-title.function_ {
+  color: #8250df;
+}
+
+[data-color-mode="light"] .hljs-attr,
+[data-color-mode="light"] .hljs-attribute,
+[data-color-mode="light"] .hljs-literal,
+[data-color-mode="light"] .hljs-meta,
+[data-color-mode="light"] .hljs-number,
+[data-color-mode="light"] .hljs-operator,
+[data-color-mode="light"] .hljs-variable,
+[data-color-mode="light"] .hljs-selector-attr,
+[data-color-mode="light"] .hljs-selector-class,
+[data-color-mode="light"] .hljs-selector-id {
+  color: #0550ae;
+}
+
+[data-color-mode="light"] .hljs-regexp,
+[data-color-mode="light"] .hljs-string,
+[data-color-mode="light"] .hljs-meta .hljs-string {
+  color: #0a3069;
+}
+
+[data-color-mode="light"] .hljs-built_in,
+[data-color-mode="light"] .hljs-symbol {
+  color: #953800;
+}
+
+[data-color-mode="light"] .hljs-comment,
+[data-color-mode="light"] .hljs-code,
+[data-color-mode="light"] .hljs-formula {
+  color: #6e7781;
+  font-style: italic;
+}
+
+[data-color-mode="light"] .hljs-name,
+[data-color-mode="light"] .hljs-quote,
+[data-color-mode="light"] .hljs-selector-tag,
+[data-color-mode="light"] .hljs-selector-pseudo {
+  color: #116329;
+}
+
+[data-color-mode="light"] .hljs-subst {
+  color: #24292f;
+}
+
+[data-color-mode="light"] .hljs-section {
+  color: #0550ae;
+  font-weight: 700;
+}
+
+[data-color-mode="light"] .hljs-bullet {
+  color: #4d2d00;
+}
+
+[data-color-mode="light"] .hljs-emphasis {
+  color: #24292f;
+  font-style: italic;
+}
+
+[data-color-mode="light"] .hljs-strong {
+  color: #24292f;
+  font-weight: 700;
+}
+
+[data-color-mode="light"] .hljs-addition {
+  color: #116329;
+  background-color: #dafbe1;
+}
+
+[data-color-mode="light"] .hljs-deletion {
+  color: #82071e;
+  background-color: #ffebe9;
+}

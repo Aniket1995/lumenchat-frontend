@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.git/
+tests/
+.vite/
+*.log
+.env*
+PLANNING.md
+TASK.md

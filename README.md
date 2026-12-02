@@ -1,0 +1,44 @@
+# LumenChat — Frontend
+
+React 18 + TypeScript + Material UI v6 + TanStack Query v5 + Zustand frontend powering **LumenChat**, served in production via Nginx 1.27 Alpine with an unbuffered SSE reverse proxy to [lumenchat-backend](https://github.com/Aniket1995/lumenchat-backend).
+
+---
+
+## Key Capabilities
+
+- **Charcoal Light/Dark UI (MUI v6):** Custom `buildLumenTheme` (`#0f1117` / `#171717` / `#212121` dark, `#ffffff` / `#f7f7f8` light) defaulting to `"dark"` on `/login` and `/register`, synced with `user_settings.theme_mode` post-login, with transparent outlined inputs and `:-webkit-autofill` styling.
+- **Unified `fetch` Client & Auth Flow (`src/api/client.ts`):** Bearer JWT injection, `/auth/login` & `/auth/register` `401` exemption for inline errors, `429` cooldown notifications (`Retry-After` / `X-RateLimit-Reset`), ordered logout (`POST /api/v1/auth/logout` before cache clear), and `ProtectedRoute` hydration gate.
+- **Real-Time SSE Streaming & Sync Fallback (`src/api/sse.ts`, `src/hooks/`):** Incremental `ReadableStream` parser for all 9 typed SSE events (`meta`, `thinking`, `token`, `tool_call`, `tool_result`, `rich_block`, `choices`, `done`, `error`), sync JSON parity (`stream_responses=false`), **Stop Generating** (`AbortController`), and route-change stream isolation.
+- **3-Zone Assistant UX (`src/components/chat/`):**
+  1. **Zone 1 (`ThinkingAccordion`):** Live elapsed thinking timer, reasoning stream, and tool-execution latency pills.
+  2. **Zone 2 (`MessageBubble`, `TelemetryCaption`):** GFM Markdown, `rehype-highlight` code blocks with **Copy Code**, `DOMPurify`-sanitized inline SVG / safe URL `ImageBlock`, Recharts `ChartBlock` (`bar`, `line`, `area`, `pie`), and `TTFT` / `tok/s` / cache telemetry.
+  3. **Zone 3 (`ChoiceChips`, `MessageActions`):** Click-to-send / `Shift+Click`-to-edit follow-up chips, Copy Markdown, Regenerate, 👍/👎 feedback, inline **Edit & Resend**, and mid-stream Retry.
+- **Sidebar & Settings (`src/components/layout/`, `src/components/settings/`):** Collapsible desktop sidebar + mobile drawer grouped into `Pinned`, `Today`, `Yesterday`, `Previous 7 Days`, and `Older`; debounced keyword + date-range search; Pin, Rename, Delete, `.md`/`.json` Blob export; and `SettingsDialog` with dynamic Ollama/Mock model selection.
+- **Production Nginx Proxy (`Dockerfile`, `nginx.conf`):** Multi-stage `node:22-alpine` -> `nginx:1.27-alpine` build with SPA fallback (`try_files $uri $uri/ /index.html;`) and unbuffered `/api/` + `/health/` proxy (`proxy_buffering off`, `proxy_cache off`, `gzip off`, `X-Forwarded-For`).
+
+---
+
+## Local Development
+
+```bash
+# Install dependencies
+npm ci
+
+# Start Vite dev server on :5173 (proxies /api and /health to http://localhost:8000)
+npm run dev
+```
+
+Demo credentials (when backend is seeded via `python -m app.db.seed`):
+- **Email:** `demo@example.com`
+- **Password:** `DemoPass123!`
+
+---
+
+## Verification Commands
+
+```bash
+# Typecheck, Vitest unit/component suite (18 files, 69 tests), and production build
+npx tsc --noEmit
+npx vitest run
+npm run build
+```
