@@ -18,6 +18,36 @@ React 18 + TypeScript + Material UI v6 + TanStack Query v5 + Zustand frontend po
 
 ---
 
+## Architecture Diagrams
+
+Browse the full visual gallery in **[docs/diagrams/README.md](./docs/diagrams/README.md)**:
+
+| ID | Diagram | Rendered SVG | Mermaid |
+| :--- | :--- | :--- | :--- |
+| **F1** | UI Component Hierarchy (Routes, AppShell, MessageList & Modals) | [F1 SVG](./docs/diagrams/F1-ui-component-hierarchy.mmd.drawio.svg) | [`.mmd`](./docs/diagrams/F1-ui-component-hierarchy.mmd) |
+| **F2** | State Management Flow (TanStack Query, Zustand & Turn Orchestrator) | [F2 SVG](./docs/diagrams/F2-state-management-flow.drawio.svg) | [`.mmd`](./docs/diagrams/F2-state-management-flow.mmd) |
+| **F3** | Upload Drafts, SSE vs Sync Streaming & Authenticated Blob Previews | [F3 SVG](./docs/diagrams/F3-upload-streaming-blob-sequence.drawio.svg) | [`.mmd`](./docs/diagrams/F3-upload-streaming-blob-sequence.mmd) |
+| **F4** | HTTP 401/429 Handling, Snapshot Rollback & Abort Lifecycle | [F4 SVG](./docs/diagrams/F4-error-recovery-lifecycle.drawio.svg) | [`.mmd`](./docs/diagrams/F4-error-recovery-lifecycle.mmd) |
+
+### UI Component Hierarchy (`F1`)
+![Frontend Component Hierarchy](./docs/diagrams/F1-ui-component-hierarchy.mmd.drawio.svg)
+
+<details>
+<summary>Expand State Management (F2), Upload/Streaming (F3) & Error Recovery (F4) Diagrams</summary>
+
+#### F2 — State Management & Data Flow
+![F2 State Management Flow](./docs/diagrams/F2-state-management-flow.drawio.svg)
+
+#### F3 — Upload, Streaming & Blob Previews
+![F3 Upload Streaming Blob Sequence](./docs/diagrams/F3-upload-streaming-blob-sequence.drawio.svg)
+
+#### F4 — Error Recovery, Rollback & Abort Lifecycle
+![F4 Error Recovery Lifecycle](./docs/diagrams/F4-error-recovery-lifecycle.drawio.svg)
+
+</details>
+
+---
+
 ## Local Development
 
 ```bash
