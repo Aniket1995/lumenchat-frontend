@@ -14,7 +14,8 @@ React 18 + TypeScript + Material UI v6 + TanStack Query v5 + Zustand frontend po
   2. **Zone 2 (`MessageBubble`, `TelemetryCaption`):** GFM Markdown, `rehype-highlight` code blocks with **Copy Code**, `DOMPurify`-sanitized inline SVG / safe URL `ImageBlock`, Recharts `ChartBlock` (`bar`, `line`, `area`, `pie`), and `TTFT` / `tok/s` / cache telemetry.
   3. **Zone 3 (`ChoiceChips`, `MessageActions`):** Click-to-send / `Shift+Click`-to-edit follow-up chips, Copy Markdown, Regenerate, 👍/👎 feedback, inline **Edit & Resend**, and mid-stream Retry.
 - **Sidebar & Settings (`src/components/layout/`, `src/components/settings/`):** Collapsible desktop sidebar + mobile drawer grouped into `Pinned`, `Today`, `Yesterday`, `Previous 7 Days`, and `Older`; debounced keyword + date-range search; Pin, Rename, Delete, `.md`/`.json` Blob export; and `SettingsDialog` with dynamic Ollama/Mock model selection.
-- **Production Nginx Proxy (`Dockerfile`, `nginx.conf`):** Multi-stage `node:22-alpine` -> `nginx:1.27-alpine` build with SPA fallback (`try_files $uri $uri/ /index.html;`) and unbuffered `/api/` + `/health/` proxy (`proxy_buffering off`, `proxy_cache off`, `gzip off`, `X-Forwarded-For`).
+- **Multimodal Image & PDF Attachments (`src/hooks/useDraftAttachments.ts`, `src/components/chat/`):** File picker, drag-and-drop, and clipboard image paste (`PNG`, `JPEG`, `WEBP`, `PDF`, max 4 files, `<= 10 MB` each), `AttachmentDraftStrip`, authenticated Blob image thumbnails (`AuthAttachmentImage` + `ImageLightboxDialog`), clickable PDF text preview & download (`PdfPreviewDialog`), and Edit & Resend attachment retention.
+- **Production Nginx Proxy (`Dockerfile`, `nginx.conf`):** Multi-stage `node:22-alpine` -> `nginx:1.27-alpine` build with `client_max_body_size 15m`, SPA fallback (`try_files $uri $uri/ /index.html;`), and unbuffered `/api/` + `/health/` proxy (`proxy_buffering off`, `proxy_cache off`, `gzip off`, `X-Forwarded-For`).
 
 ---
 
@@ -48,7 +49,17 @@ Browse the full visual gallery in **[docs/diagrams/README.md](./docs/diagrams/RE
 
 ---
 
-## Local Development
+## Local Development & Docker
+
+### Option A: Full-Stack Docker Compose (via `lumenchat-backend`)
+Clone both repositories side-by-side (`lumenchat-backend` and `lumenchat-frontend`), then run from `lumenchat-backend/`:
+```bash
+docker compose --profile app up --build -d
+docker compose exec backend python -m app.db.seed
+```
+Open `http://localhost:3000`.
+
+### Option B: Standalone Vite Dev Server
 
 ```bash
 # Install dependencies
