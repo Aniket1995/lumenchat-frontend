@@ -189,7 +189,11 @@ export interface MessageBubbleProps {
   isEditing?: boolean;
   onStartEdit?: (message: MessageOut) => void;
   onCancelEdit?: () => void;
-  onSaveEdit?: (messageId: string, editedContent: string) => void;
+  onSaveEdit?: (
+    messageId: string,
+    editedContent: string,
+    attachmentIds?: string[],
+  ) => void;
   onRegenerate?: (messageId: string) => void;
   onFeedback?: (messageId: string, feedback: FeedbackValue) => void;
 }
@@ -217,6 +221,7 @@ export function MessageBubble({
     return (
       <UserMessageBubble
         content={message.content}
+        attachments={message.attachments}
         message={message}
         isEditing={isEditing}
         actionsDisabled={actionsDisabled}

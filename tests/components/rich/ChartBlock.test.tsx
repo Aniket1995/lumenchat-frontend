@@ -135,4 +135,44 @@ describe("ChartBlock", () => {
     expect(screen.getByText(/Unplotable Chart/)).toBeInTheDocument();
     expect(screen.getByTestId("code-block")).toBeInTheDocument();
   });
+
+  it("unpacks nested per-row series arrays emitted by local LLMs into flat Recharts rows", () => {
+    const nestedPayload = {
+      chart_type: "bar",
+      title: "Monolith vs Microservices",
+      x_key: "Metric",
+      data: [
+        {
+          x_key: "Development Speed",
+          series: [
+            { key: "Modular Monolith", label: "Fast" },
+            { key: "Microservices", label: "Slow" },
+          ],
+          data: [10, 3],
+        },
+        {
+          x_key: "Scalability",
+          series: [
+            { key: "Modular Monolith", label: "Moderate" },
+            { key: "Microservices", label: "High" },
+          ],
+          data: [5, 9],
+        },
+      ],
+    };
+
+    const normalized = normalizeChartPayload(nestedPayload);
+    expect(normalized?.series.map((s) => s.key)).toEqual([
+      "Modular Monolith",
+      "Microservices",
+    ]);
+    expect(normalized?.data).toEqual([
+      { Metric: "Development Speed", "Modular Monolith": 10, Microservices: 3 },
+      { Metric: "Scalability", "Modular Monolith": 5, Microservices: 9 },
+    ]);
+
+    renderChart(nestedPayload);
+    expect(screen.getByTestId("chart-block")).toBeInTheDocument();
+    expect(screen.getByText("Monolith vs Microservices")).toBeInTheDocument();
+  });
 });

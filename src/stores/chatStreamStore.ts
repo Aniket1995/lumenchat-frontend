@@ -5,6 +5,7 @@
  */
 
 import { create } from "zustand";
+import type { AttachmentOut } from "../types/chat";
 import type {
   ChartBlock,
   ChoiceItem,
@@ -32,6 +33,7 @@ export interface PendingUserMessage {
   tempId: string;
   serverId: string | null;
   content: string;
+  attachments?: AttachmentOut[];
   createdAt: string;
 }
 
@@ -52,6 +54,7 @@ export interface InSessionReasoningMeta {
 export interface EditTarget {
   id: string;
   content: string;
+  attachments?: AttachmentOut[];
 }
 
 /** Recoverable failed chat turn action retained so the user can trigger Retry. */
@@ -61,6 +64,8 @@ export type FailedChatAction =
       conversationId: string;
       content: string;
       editMessageId?: string | null;
+      attachmentIds?: string[];
+      attachments?: AttachmentOut[];
     }
   | {
       kind: "regenerate";
@@ -91,8 +96,16 @@ export interface ChatStreamState {
   lastUsage: SSETokenUsage | null;
   inSessionReasoningByMsgId: Record<string, InSessionReasoningMeta>;
 
-  beginStream: (conversationId: string, pendingPrompt?: string) => AbortController;
-  beginSyncTurn: (conversationId: string, pendingPrompt?: string) => AbortController;
+  beginStream: (
+    conversationId: string,
+    pendingPrompt?: string,
+    pendingAttachments?: AttachmentOut[],
+  ) => AbortController;
+  beginSyncTurn: (
+    conversationId: string,
+    pendingPrompt?: string,
+    pendingAttachments?: AttachmentOut[],
+  ) => AbortController;
   setCreatingConversation: (creating: boolean) => void;
   setActiveConversationId: (conversationId: string | null) => void;
   applyMeta: (meta: SSEMetaData) => void;
@@ -113,14 +126,20 @@ export interface ChatStreamState {
   resetAll: () => void;
 }
 
-function buildPendingUserMessage(prompt?: string): PendingUserMessage | null {
-  if (!prompt || prompt.trim().length === 0) {
+function buildPendingUserMessage(
+  prompt?: string,
+  attachments?: AttachmentOut[],
+): PendingUserMessage | null {
+  const hasPrompt = Boolean(prompt && prompt.trim().length > 0);
+  const hasAttachments = Boolean(attachments && attachments.length > 0);
+  if (!hasPrompt && !hasAttachments) {
     return null;
   }
   return {
     tempId: `pending-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     serverId: null,
-    content: prompt,
+    content: prompt ?? "",
+    attachments: hasAttachments ? attachments : undefined,
     createdAt: new Date().toISOString(),
   };
 }
@@ -152,7 +171,11 @@ export const useChatStreamStore = create<ChatStreamState>((set, get) => ({
   lastUsage: null,
   inSessionReasoningByMsgId: {},
 
-  beginStream: (conversationId: string, pendingPrompt?: string) => {
+  beginStream: (
+    conversationId: string,
+    pendingPrompt?: string,
+    pendingAttachments?: AttachmentOut[],
+  ) => {
     const existingController = get().abortController;
     if (existingController) {
       // WHY: Abort any lingering request before starting a new stream so
@@ -165,7 +188,7 @@ export const useChatStreamStore = create<ChatStreamState>((set, get) => ({
       ...ACTIVE_TURN_RESET,
       activeConversationId: conversationId,
       isStreaming: true,
-      pendingUserMessage: buildPendingUserMessage(pendingPrompt),
+      pendingUserMessage: buildPendingUserMessage(pendingPrompt, pendingAttachments),
       error: null,
       lastFailedAction: null,
       lastUsage: null,
@@ -174,7 +197,11 @@ export const useChatStreamStore = create<ChatStreamState>((set, get) => ({
     return controller;
   },
 
-  beginSyncTurn: (conversationId: string, pendingPrompt?: string) => {
+  beginSyncTurn: (
+    conversationId: string,
+    pendingPrompt?: string,
+    pendingAttachments?: AttachmentOut[],
+  ) => {
     const existingController = get().abortController;
     if (existingController) {
       existingController.abort();
@@ -185,7 +212,7 @@ export const useChatStreamStore = create<ChatStreamState>((set, get) => ({
       ...ACTIVE_TURN_RESET,
       activeConversationId: conversationId,
       isPendingSync: true,
-      pendingUserMessage: buildPendingUserMessage(pendingPrompt),
+      pendingUserMessage: buildPendingUserMessage(pendingPrompt, pendingAttachments),
       error: null,
       lastFailedAction: null,
       lastUsage: null,

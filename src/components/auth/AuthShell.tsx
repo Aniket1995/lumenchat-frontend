@@ -114,7 +114,7 @@ export function AuthShell({ title, subtitle, children }: AuthShellProps) {
         }}
       >
         <CardContent sx={{ p: { xs: 3, sm: 4 }, "&:last-child": { pb: { xs: 3, sm: 4 } } }}>
-          <Typography variant="h6" component="h2" sx={{ mb: 2.5 }}>
+          <Typography variant="h6" component="h2" sx={{ mb: 2.5, textAlign: "center" }}>
             {title}
           </Typography>
           {children}

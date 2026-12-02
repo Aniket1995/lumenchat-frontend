@@ -26,7 +26,11 @@ export interface MessageListProps {
   editingMessageId?: string | null;
   onStartEdit?: (message: MessageOut) => void;
   onCancelEdit?: () => void;
-  onSaveEdit?: (messageId: string, editedContent: string) => void;
+  onSaveEdit?: (
+    messageId: string,
+    editedContent: string,
+    attachmentIds?: string[],
+  ) => void;
   onRegenerate?: (messageId: string) => void;
   onFeedback?: (messageId: string, feedback: FeedbackValue) => void;
 }
@@ -172,6 +176,7 @@ export function MessageList({
               <UserMessageBubble
                 key={pendingUserMessage.tempId}
                 content={pendingUserMessage.content}
+                attachments={pendingUserMessage.attachments}
               />
             )}
 

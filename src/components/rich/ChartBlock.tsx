@@ -108,27 +108,109 @@ function toFiniteNumber(value: unknown): number | null {
   return null;
 }
 
+function unpackNestedSeriesPayload(payload: unknown): unknown {
+  if (typeof payload !== "object" || payload === null || Array.isArray(payload)) {
+    return payload;
+  }
+  const record = payload as Record<string, unknown>;
+  if (Array.isArray(record.series) && record.series.length > 0) {
+    return payload;
+  }
+  if (!Array.isArray(record.data) || record.data.length === 0) {
+    return payload;
+  }
+  const first = record.data[0];
+  if (
+    typeof first !== "object" ||
+    first === null ||
+    !Array.isArray((first as Record<string, unknown>).series) ||
+    !Array.isArray((first as Record<string, unknown>).data)
+  ) {
+    return payload;
+  }
+
+  const xKey =
+    typeof record.x_key === "string" && record.x_key.trim().length > 0
+      ? record.x_key.trim()
+      : "category";
+  const seriesLabels = new Map<string, Set<string>>();
+  const seriesColors = new Map<string, string>();
+
+  const flatRows = record.data.map((rawRow, rowIdx) => {
+    const row = (typeof rawRow === "object" && rawRow !== null
+      ? rawRow
+      : {}) as Record<string, unknown>;
+    const nestedSeries = Array.isArray(row.series) ? row.series : [];
+    const nestedValues = Array.isArray(row.data) ? row.data : [];
+    const cat =
+      typeof row[xKey] === "string"
+        ? row[xKey]
+        : typeof row.x_key === "string"
+          ? row.x_key
+          : typeof row.label === "string"
+            ? row.label
+            : typeof row.name === "string"
+              ? row.name
+              : `Item ${rowIdx + 1}`;
+    const flatRow: Record<string, unknown> = { [xKey]: cat };
+    nestedSeries.forEach((rawS, sIdx) => {
+      if (typeof rawS !== "object" || rawS === null || sIdx >= nestedValues.length) {
+        return;
+      }
+      const sObj = rawS as Record<string, unknown>;
+      const sKey = String(sObj.key ?? sObj.label ?? `series_${sIdx + 1}`).trim();
+      if (!sKey) {
+        return;
+      }
+      const labels = seriesLabels.get(sKey) ?? new Set<string>();
+      if (typeof sObj.label === "string" && sObj.label.trim().length > 0) {
+        labels.add(sObj.label.trim());
+      }
+      seriesLabels.set(sKey, labels);
+      if (typeof sObj.color === "string" && sObj.color.trim().length > 0) {
+        seriesColors.set(sKey, sObj.color.trim());
+      }
+      const num = toFiniteNumber(nestedValues[sIdx]);
+      if (num !== null) {
+        flatRow[sKey] = num;
+      }
+    });
+    return flatRow;
+  });
+
+  const series = Array.from(seriesLabels.entries()).map(([sKey, labels], idx) => ({
+    key: sKey,
+    label: labels.size === 1 ? Array.from(labels)[0] : sKey,
+    color: seriesColors.get(sKey) ?? resolveSeriesColor(undefined, idx),
+  }));
+
+  if (series.length === 0) {
+    return payload;
+  }
+  return { ...record, x_key: xKey, series, data: flatRows };
+}
+
 /**
  * Normalize minor LLM row-key drift inside `ChartPayload.data` and reject
  * payloads that still lack any plotable numeric data point.
  *
  * // WHY: Small local models (e.g. `gemma4:e2b`) occasionally emit schema field
- * // names inside each data row (such as `{ x_key: "Redis", data: 15 }`)
- * // instead of `{ [payload.x_key]: "Redis", [series[0].key]: 15 }`, which
- * // otherwise causes Recharts to render an empty grid with zero bars.
+ * // names inside each data row (such as `{ x_key: "Redis", data: 15 }` or nested
+ * // per-row `{ x_key, series, data: [...] }`) instead of flat Recharts rows.
  */
 export function normalizeChartPayload(payload: unknown): ChartPayload | null {
-  if (!isValidChartPayload(payload)) {
+  const unpacked = unpackNestedSeriesPayload(payload);
+  if (!isValidChartPayload(unpacked)) {
     return null;
   }
 
-  const primarySeriesKey = payload.series[0]?.key;
+  const primarySeriesKey = unpacked.series[0]?.key;
   let hasPlotablePoint = false;
 
-  const normalizedData = payload.data.map((row) => {
+  const normalizedData = unpacked.data.map((row) => {
     const nextRow: Record<string, unknown> = { ...row };
 
-    if (nextRow[payload.x_key] === undefined) {
+    if (nextRow[unpacked.x_key] === undefined) {
       const fallbackCategory =
         typeof row.x_key === "string"
           ? row.x_key
@@ -138,12 +220,12 @@ export function normalizeChartPayload(payload: unknown): ChartPayload | null {
               ? row.name
               : undefined;
       if (fallbackCategory !== undefined) {
-        nextRow[payload.x_key] = fallbackCategory;
+        nextRow[unpacked.x_key] = fallbackCategory;
       }
     }
 
     let rowHasSeriesValue = false;
-    for (const s of payload.series) {
+    for (const s of unpacked.series) {
       const numeric = toFiniteNumber(nextRow[s.key]);
       if (numeric !== null) {
         nextRow[s.key] = numeric;
@@ -170,7 +252,7 @@ export function normalizeChartPayload(payload: unknown): ChartPayload | null {
   }
 
   return {
-    ...payload,
+    ...unpacked,
     data: normalizedData,
   };
 }

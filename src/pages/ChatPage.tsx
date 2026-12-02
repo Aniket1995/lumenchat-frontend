@@ -32,6 +32,7 @@ import { EmptyStatePrompts } from "../components/chat/EmptyStatePrompts";
 import { MessageList } from "../components/chat/MessageList";
 import { AppShell } from "../components/layout/AppShell";
 import { useChatActions } from "../hooks/useChatActions";
+import { useDraftAttachments } from "../hooks/useDraftAttachments";
 import { useChatStreamStore } from "../stores/chatStreamStore";
 import { useUiStore } from "../stores/uiStore";
 import type { FeedbackValue, MessageOut } from "../types/chat";
@@ -50,6 +51,17 @@ export function ChatPage() {
   const { conversationId } = useParams<{ conversationId?: string }>();
   const showSnackbar = useUiStore((state) => state.showSnackbar);
   const [draft, setDraft] = useState("");
+  const {
+    draftAttachments,
+    addFiles,
+    removeDraftAttachment,
+    clearDraftAttachments,
+    readyAttachmentIds,
+    readyAttachmentOuts,
+    isUploading,
+    validationError,
+    clearValidationError,
+  } = useDraftAttachments();
 
   const activeConversationId = useChatStreamStore((state) => state.activeConversationId);
   const isCreatingConversation = useChatStreamStore(
@@ -68,8 +80,9 @@ export function ChatPage() {
 
   useEffect(() => {
     setDraft("");
+    clearDraftAttachments(true);
     abortIfDifferentConversation(conversationId ?? null);
-  }, [abortIfDifferentConversation, conversationId]);
+  }, [abortIfDifferentConversation, clearDraftAttachments, conversationId]);
 
   const settingsQuery = useQuery({
     queryKey: ["settings"],
@@ -144,11 +157,22 @@ export function ChatPage() {
 
   const handleSend = () => {
     const prompt = draft;
-    if (!prompt.trim() || composerStreaming || composerPending) {
+    const attachmentIds = readyAttachmentIds;
+    const attachments = readyAttachmentOuts;
+    if (
+      (prompt.trim().length === 0 && attachmentIds.length === 0) ||
+      isUploading ||
+      composerStreaming ||
+      composerPending
+    ) {
       return;
     }
     setDraft("");
-    void sendMessage(prompt);
+    clearDraftAttachments(false);
+    void sendMessage(prompt, {
+      attachmentIds: attachmentIds.length > 0 ? attachmentIds : undefined,
+      attachments: attachments.length > 0 ? attachments : undefined,
+    });
   };
 
   const handleChoiceSelect = (prompt: string, mode: "send" | "fill") => {
@@ -164,7 +188,11 @@ export function ChatPage() {
 
   const handleStartEdit = (message: MessageOut) => {
     if (!actionsDisabled) {
-      setEditTarget({ id: message.id, content: message.content });
+      setEditTarget({
+        id: message.id,
+        content: message.content,
+        attachments: message.attachments,
+      });
     }
   };
 
@@ -172,9 +200,31 @@ export function ChatPage() {
     setEditTarget(null);
   };
 
-  const handleSaveEdit = (messageId: string, editedContent: string) => {
+  const handleSaveEdit = (
+    messageId: string,
+    editedContent: string,
+    attachmentIds?: string[],
+  ) => {
     if (!actionsDisabled) {
-      void sendMessage(editedContent, { editMessageId: messageId });
+      // WHY: Retain surviving attachment metadata from the edit target/cache so
+      // the optimistic PendingUserMessage renders image/PDF previews while streaming.
+      const sourceMessage = messagesQuery.data?.items.find(
+        (msg) => msg.id === messageId,
+      );
+      const sourceAttachments =
+        editTarget?.id === messageId
+          ? editTarget.attachments
+          : sourceMessage?.attachments;
+      const retainedAttachments =
+        attachmentIds && sourceAttachments
+          ? sourceAttachments.filter((att) => attachmentIds.includes(att.id))
+          : undefined;
+
+      void sendMessage(editedContent, {
+        editMessageId: messageId,
+        attachmentIds,
+        attachments: retainedAttachments,
+      });
     }
   };
 
@@ -248,6 +298,11 @@ export function ChatPage() {
             onStop={() => void stopGenerating()}
             isStreaming={composerStreaming}
             isPending={composerPending}
+            attachments={draftAttachments}
+            onFilesSelected={addFiles}
+            onRemoveAttachment={removeDraftAttachment}
+            attachmentError={validationError}
+            onDismissAttachmentError={clearValidationError}
           />
         </>
       );
@@ -369,6 +424,11 @@ export function ChatPage() {
           onStop={() => void stopGenerating()}
           isStreaming={composerStreaming}
           isPending={composerPending}
+          attachments={draftAttachments}
+          onFilesSelected={addFiles}
+          onRemoveAttachment={removeDraftAttachment}
+          attachmentError={validationError}
+          onDismissAttachmentError={clearValidationError}
         />
       </>
     );

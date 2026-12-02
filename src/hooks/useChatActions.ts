@@ -18,6 +18,7 @@ import { useChatStreamStore } from "../stores/chatStreamStore";
 import { useUiStore } from "../stores/uiStore";
 import type { SettingsOut } from "../types/api";
 import type {
+  AttachmentOut,
   FeedbackValue,
   PaginatedMessages,
   RegenerateRequest,
@@ -40,6 +41,8 @@ export interface UseChatActionsOptions {
 /** Options accepted by `sendMessage`. */
 export interface SendMessageOptions {
   editMessageId?: string | null;
+  attachmentIds?: string[];
+  attachments?: AttachmentOut[];
 }
 
 /** Return value exposed by `useChatActions`. */
@@ -85,7 +88,12 @@ export function useChatActions(options?: UseChatActionsOptions): ChatActionsResu
   const sendMessage = useCallback(
     async (rawContent: string, sendOptions?: SendMessageOptions): Promise<boolean> => {
       const trimmed = rawContent.trim();
-      if (!trimmed || hasInFlightTurn()) {
+      const resolvedAttachmentIds = sendOptions?.attachmentIds ?? [];
+      const resolvedAttachments = sendOptions?.attachments;
+      if (
+        (trimmed.length === 0 && resolvedAttachmentIds.length === 0) ||
+        hasInFlightTurn()
+      ) {
         return false;
       }
 
@@ -133,6 +141,9 @@ export function useChatActions(options?: UseChatActionsOptions): ChatActionsResu
         ...(sendOptions?.editMessageId
           ? { edit_message_id: sendOptions.editMessageId }
           : {}),
+        ...(resolvedAttachmentIds.length > 0
+          ? { attachment_ids: resolvedAttachmentIds }
+          : {}),
       };
 
       const conversationIdForTurn = targetConversationId;
@@ -140,6 +151,7 @@ export function useChatActions(options?: UseChatActionsOptions): ChatActionsResu
         targetConversationId: conversationIdForTurn,
         mode: shouldStream ? "sse" : "sync",
         pendingPrompt: trimmed,
+        pendingAttachments: resolvedAttachments,
         queryClient,
         previousMessagesSnapshot,
         failedAction: {
@@ -148,6 +160,12 @@ export function useChatActions(options?: UseChatActionsOptions): ChatActionsResu
           content: trimmed,
           ...(sendOptions?.editMessageId
             ? { editMessageId: sendOptions.editMessageId }
+            : {}),
+          ...(resolvedAttachmentIds.length > 0
+            ? { attachmentIds: resolvedAttachmentIds }
+            : {}),
+          ...(resolvedAttachments && resolvedAttachments.length > 0
+            ? { attachments: resolvedAttachments }
             : {}),
         },
         onCacheUpdate: updateCachedTitle,
@@ -293,6 +311,8 @@ export function useChatActions(options?: UseChatActionsOptions): ChatActionsResu
     if (failedAction.kind === "send") {
       await sendMessage(failedAction.content, {
         editMessageId: failedAction.editMessageId,
+        attachmentIds: failedAction.attachmentIds,
+        attachments: failedAction.attachments,
       });
       return;
     }

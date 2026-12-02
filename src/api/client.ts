@@ -287,6 +287,25 @@ export async function apiRequest<T>(
 }
 
 /**
+ * Perform an authenticated `multipart/form-data` POST upload and return the typed response.
+ *
+ * // WHY: Delegating to `apiRequest` with a `FormData` body preserves single Bearer token
+ * // injection and unified 401/429 handling while omitting `Content-Type` so the browser
+ * // generates the multipart boundary automatically.
+ */
+export async function apiUploadFile<T>(
+  path: string,
+  formData: FormData,
+  signal?: AbortSignal,
+): Promise<T> {
+  return apiRequest<T>(path, {
+    method: "POST",
+    body: formData,
+    signal,
+  });
+}
+
+/**
  * Perform an authenticated binary download and return the `Blob` + safe filename.
  */
 export async function apiDownloadBlob(

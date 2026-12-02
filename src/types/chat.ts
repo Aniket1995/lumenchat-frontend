@@ -11,6 +11,47 @@ export type FeedbackValue = "up" | "down";
 /** Supported message roles persisted in PostgreSQL. */
 export type MessageRole = "system" | "user" | "assistant" | "tool";
 
+/** Supported multimodal attachment categories matching backend schemas. */
+export type AttachmentKind = "image" | "pdf";
+
+/** Public metadata representation of an uploaded image or PDF attachment. */
+export interface AttachmentOut {
+  id: string;
+  kind: AttachmentKind;
+  filename: string;
+  mime_type: string;
+  size_bytes: number;
+  width: number | null;
+  height: number | null;
+  page_count: number | null;
+  extracted_char_count: number;
+  is_scanned: boolean;
+  created_at: string;
+}
+
+/** Extracted text preview payload for an uploaded PDF attachment. */
+export interface AttachmentTextOut {
+  id: string;
+  filename: string;
+  page_count: number | null;
+  extracted_char_count: number;
+  is_scanned: boolean;
+  extracted_text: string;
+}
+
+/** Client-side draft attachment tracked in the Composer before message send. */
+export interface DraftAttachment {
+  localId: string;
+  filename: string;
+  mimeType: string;
+  sizeBytes: number;
+  kind: AttachmentKind;
+  status: "uploading" | "ready" | "error";
+  previewUrl: string | null;
+  attachment?: AttachmentOut;
+  error?: string;
+}
+
 /** Public representation of a user-owned conversation thread. */
 export interface ConversationOut {
   id: string;
@@ -61,6 +102,7 @@ export interface MessageOut {
   is_stopped: boolean;
   token_usage: SSETokenUsage | Record<string, unknown> | null;
   created_at: string;
+  attachments?: AttachmentOut[];
 }
 
 /** Paginated chronological message history response. */
@@ -76,6 +118,7 @@ export interface SendMessageRequest {
   content: string;
   model?: string | null;
   edit_message_id?: string | null;
+  attachment_ids?: string[];
 }
 
 /** Optional payload for sync and SSE assistant message regeneration. */

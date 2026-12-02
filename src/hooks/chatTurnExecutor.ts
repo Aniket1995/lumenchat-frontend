@@ -11,6 +11,7 @@ import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import type { SSECallbacks } from "../api/sse";
 import { useChatStreamStore, type FailedChatAction } from "../stores/chatStreamStore";
 import type {
+  AttachmentOut,
   ChatTurnResponse,
   ConversationOut,
   PaginatedConversations,
@@ -23,6 +24,7 @@ export interface ExecuteChatTurnParams {
   targetConversationId: string;
   mode: "sse" | "sync";
   pendingPrompt?: string;
+  pendingAttachments?: AttachmentOut[];
   queryClient: QueryClient;
   failedAction: FailedChatAction;
   previousMessagesSnapshot?: PaginatedMessages;
@@ -180,6 +182,7 @@ export async function executeChatTurn({
   targetConversationId,
   mode,
   pendingPrompt,
+  pendingAttachments,
   queryClient,
   failedAction,
   previousMessagesSnapshot,
@@ -191,7 +194,7 @@ export async function executeChatTurn({
   if (mode === "sse") {
     const controller = useChatStreamStore
       .getState()
-      .beginStream(targetConversationId, pendingPrompt);
+      .beginStream(targetConversationId, pendingPrompt, pendingAttachments);
     let streamErrorOccurred = false;
     let receivedStreamProgress = false;
 
@@ -283,7 +286,7 @@ export async function executeChatTurn({
   // Sync fallback (`stream_responses === false`)
   const syncController = useChatStreamStore
     .getState()
-    .beginSyncTurn(targetConversationId, pendingPrompt);
+    .beginSyncTurn(targetConversationId, pendingPrompt, pendingAttachments);
   try {
     const turn = await runSync(syncController.signal);
     if (syncController.signal.aborted) {

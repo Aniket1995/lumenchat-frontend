@@ -108,7 +108,7 @@ export function Sidebar() {
           fullWidth
           startIcon={<AddIcon />}
           onClick={handleNewChat}
-          sx={{ justifyContent: "flex-start" }}
+          sx={{ justifyContent: "center" }}
         >
           New Chat
         </Button>

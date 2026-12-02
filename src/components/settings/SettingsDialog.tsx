@@ -203,20 +203,24 @@ export function SettingsDialog() {
       maxWidth="sm"
       aria-labelledby="settings-dialog-title"
     >
-      <DialogTitle id="settings-dialog-title">
-        <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
-          <Typography variant="h6" component="span">
-            Workspace Settings
-          </Typography>
-          {modelsQuery.data?.provider === "mock" && (
-            <Chip
-              label="Mock LLM"
-              size="small"
-              color="secondary"
-              variant="outlined"
-            />
-          )}
-        </Stack>
+      <DialogTitle id="settings-dialog-title" sx={{ position: "relative", textAlign: "center" }}>
+        <Typography variant="h6" component="span">
+          Workspace Settings
+        </Typography>
+        {modelsQuery.data?.provider === "mock" && (
+          <Chip
+            label="Mock LLM"
+            size="small"
+            color="secondary"
+            variant="outlined"
+            sx={{
+              position: "absolute",
+              right: 24,
+              top: "50%",
+              transform: "translateY(-50%)",
+            }}
+          />
+        )}
       </DialogTitle>
 
       <DialogContent dividers>
